@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trang quản trị</title>
+  <style>
+    body { font-family: Arial; padding:20px; background:#f5f5f5; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    h1 { color:#333; }
+    button { padding:6px 12px; border:none; border-radius:4px; cursor:pointer; }
+    .logout { background:#f44336; color:white; }
+    section { margin-top:20px; background:white; padding:15px; border-radius:10px; box-shadow:0 0 5px #ccc; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; }
+    input { margin:5px; padding:5px; }
+    .actions button { margin-right:5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚙️ Quản trị hệ thống</h1>
+    <button class="logout" id="logoutBtn">Đăng xuất</button>
+  </header>
+
+  <!-- Quản lý người dùng -->
+  <section>
+    <h2>👥 Quản lý người dùng</h2>
+    <input id="name" placeholder="Họ tên">
+    <input id="email" placeholder="Email">
+    <select id="role">
+      <option value="user">User</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button id="addUserBtn">Thêm</button>
+    <table>
+      <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Hành động</th></tr></thead>
+      <tbody id="userTable"></tbody>
+    </table>
+  </section>
+
+  <!-- Quản lý sản phẩm -->
+  <section>
+    <h2>📦 Quản lý sản phẩm</h2>
+    <input id="pname" placeholder="Tên SP">
+    <input id="pprice" type="number" placeholder="Giá">
+    <input id="pdesc" placeholder="Mô tả">
+    <input id="pimg" placeholder="Link ảnh">
+    <button id="addProductBtn">Thêm</button>
+    <table>
+      <thead><tr><th>Tên</th><th>Giá</th><th>Mô tả</th><th>Ảnh</th><th>Hành động</th></tr></thead>
+      <tbody id="productTable"></tbody>
+    </table>
+  </section>
+
+  <script>
+    // Kiểm tra quyền admin
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser || currentUser.role !== "admin") {
+      alert("Không có quyền truy cập!");
+      window.location.href = "login.html";
+    }
+
+    // Quản lý người dùng
+    let users = JSON.parse(localStorage.getItem("users")) || [
+      { name: "Quản trị viên", email: "admin@example.com", role: "admin" },
+      { name: "Người dùng", email: "user@example.com", role: "user" }
+    ];
+    const renderUsers = () => {
+      const table = document.getElementById("userTable");
+      table.innerHTML = users.map((u, i) => `
+        <tr>
+          <td>${u.name}</td><td>${u.email}</td><td>${u.role}</td>
+          <td class="actions">
+            <button onclick="deleteUser(${i})">Xóa</button>
+          </td>
+        </tr>
+      `).join("");
+      localStorage.setItem("users", JSON.stringify(users));
+    };
+
+    document.getElementById("addUserBtn").addEventListener("click", () => {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const role = document.getElementById("role").value;
+      if (name && email) {
+        users.push({ name, email, role });
+        renderUsers();
+      }
+    });
+    window.deleteUser = (i) => { users.splice(i,1); renderUsers(); };
+
+    // Quản lý sản phẩm
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    const renderProducts = () => {
+      const table = document.getElementById("productTable");
+      table.innerHTML = products.map((p, i) => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.price.toLocaleString()}₫</td>
+          <td>${p.desc}</td>
+          <td><img src="${p.img}" width="50"></td>
+          <td class="actions"><button onclick="deleteProduct(${i})">Xóa</button></td>
+        </tr>
+      `).join("");
+      localStorage.setItem("products", JSON.stringify(products));
+    };
+
+    document.getElementById("addProductBtn").addEventListener("click", () => {
+      const name = pname.value.trim();
+      const price = +pprice.value;
+      const desc = pdesc.value.trim();
+      const img = pimg.value.trim() || "https://via.placeholder.com/200";
+      if (name && price) {
+        products.push({ name, price, desc, img });
+        renderProducts();
+      }
+    });
+    window.deleteProduct = (i) => { products.splice(i,1); renderProducts(); };
+
+    // Đăng xuất
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("currentUser");
+      window.location.href = "login.html";
+    });
+
+    renderUsers();
+    renderProducts();
+  </script>
+</body>
+</html>

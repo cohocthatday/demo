@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trang chủ</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f9f9f9; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    h1 { color:#333; }
+    button { padding:6px 12px; background:#f44336; color:white; border:none; border-radius:4px; cursor:pointer; }
+    .product-list { display:flex; flex-wrap:wrap; gap:20px; margin-top:20px; }
+    .card { background:white; border-radius:10px; box-shadow:0 0 5px #ccc; padding:10px; width:200px; text-align:center; }
+    .card img { width:100%; height:120px; object-fit:cover; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 Danh sách sản phẩm</h1>
+    <button id="logoutBtn">Đăng xuất</button>
+  </header>
+
+  <div class="product-list" id="productList"></div>
+
+  <script>
+    // Kiểm tra đăng nhập
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser || currentUser.role !== "user") {
+      alert("Bạn cần đăng nhập!");
+      window.location.href = "login.html";
+    }
+
+    // Tải danh sách sản phẩm
+    const products = JSON.parse(localStorage.getItem("products")) || [
+      { name: "iPhone 15", price: 25000000, desc: "Điện thoại cao cấp", img: "https://via.placeholder.com/200" },
+      { name: "MacBook Air", price: 32000000, desc: "Laptop mỏng nhẹ", img: "https://via.placeholder.com/200" },
+    ];
+    localStorage.setItem("products", JSON.stringify(products));
+
+    const list = document.getElementById("productList");
+    list.innerHTML = products.map(p => `
+      <div class="card">
+        <img src="${p.img}" alt="">
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <p><b>${p.price.toLocaleString()}₫</b></p>
+      </div>
+    `).join("");
+
+    // Đăng xuất
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("currentUser");
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
